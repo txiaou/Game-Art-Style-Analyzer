@@ -1,0 +1,5 @@
+{
+  "name": "Game Art Style Analyzer",
+  "description": "Upload an image of game art, and this application will use AI to analyze its style and provide a list of accurate English keywords describing it.",
+  "requestFramePermissions": []
+}
