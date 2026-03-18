@@ -75,6 +75,47 @@ Do not include any introductory text or markdown formatting. The output must be 
 };
 
 /**
+ * Translates professional content to Chinese in a segmented format (original + translation).
+ */
+export const translateSegmented = async (text: string): Promise<{ original: string; translated: string }[]> => {
+    try {
+        const prompt = `You are a professional game art translator. 
+Translate the following description into Chinese, segment by segment. 
+Break the text into logical sentences or phrases.
+Return the result as a JSON array of objects, each with "original" (the English segment) and "translated" (the Chinese translation) keys.
+Maintain industry terminology.
+
+Text to translate: "${text}"`;
+
+        const response = await ai.models.generateContent({
+            model: 'gemini-3-flash-preview',
+            contents: prompt,
+            config: {
+                responseMimeType: "application/json",
+                responseSchema: {
+                    type: Type.ARRAY,
+                    items: {
+                        type: Type.OBJECT,
+                        properties: {
+                            original: { type: Type.STRING },
+                            translated: { type: Type.STRING }
+                        },
+                        required: ["original", "translated"]
+                    }
+                }
+            },
+        });
+
+        const resultText = response.text;
+        if (!resultText) throw new Error("Empty response");
+        return JSON.parse(resultText);
+    } catch (error) {
+        console.error("Segmented translation error:", error);
+        throw new Error("Failed to perform segmented translation.");
+    }
+};
+
+/**
  * Translates professional content to Chinese.
  */
 export const translateContent = async (text: string): Promise<string> => {
